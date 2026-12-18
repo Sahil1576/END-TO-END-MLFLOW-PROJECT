@@ -1,0 +1,88 @@
+model:
+  name: "XGBClassifier"
+
+  learning_rate: 0.01
+  max_depth: 4
+  n_estimators: 500
+  subsample: 0.8
+  colsample_bytree: 0.8
+  eval_metric: "logloss"
+  random_state: 42
+
+  train_sample: 5634
+  test_sample: 1409
+  
+  sampling_strategy: 0.8
+
+
+
+
+data_ingestion:
+  data_path: "././data/raw/TelecomCustomerChurn.csv"
+
+  save_data_path: "././artifacts/ingestion/TelecomCustomerChurn.csv"
+
+
+
+data_validation:
+  load_data_path: "././artifacts/ingestion/TelecomCustomerChurn.csv"
+
+  validation_report_path: "././artifacts/validation/validation_report.json"
+
+
+
+data_transformation:
+
+  load_data_path: "././artifacts/ingestion/TelecomCustomerChurn.csv"
+  test_size: 0.2
+
+  validation_report_path: "././artifacts/validation/validation_report.json"
+  preprocessor_path: "././artifacts/transformation/preprocessor.pkl"
+  feature_names: "././artifacts/transformation/feature_names.pkl"
+
+  X_train_data_path: "././data/processed/X_train.pkl"
+  y_train_data_path: "././data/processed/y_train.pkl"
+
+  X_test_data_path: "././data/processed/X_test.pkl"
+  y_test_data_path: "././data/processed/y_test.pkl"
+
+
+
+model_training:
+
+  X_train_data_path: "././data/processed/X_train.pkl"
+  y_train_data_path: "././data/processed/y_train.pkl"
+
+  preprocessor_path: "././artifacts/transformation/preprocessor.pkl"
+  pipeline_path: "././artifacts/training/pipeline.pkl"
+
+
+
+model_evaluation:
+
+  X_train_data_path: "././data/processed/X_train.pkl"
+  y_train_data_path: "././data/processed/y_train.pkl"
+    
+  X_test_data_path: "././data/processed/X_test.pkl"
+  y_test_data_path: "././data/processed/y_test.pkl"
+
+  preprocessor_path: "././artifacts/transformation/preprocessor.pkl"
+  pipeline_path: "././artifacts/training/pipeline.pkl"
+  feature_names: "././artifacts/transformation/feature_names.pkl"
+
+  roc_auc_path: "././artifacts/evaluation/roc_curve.png"
+  evaluation_report: "././artifacts/evaluation/evaluation_report.json"
+  classification_report: "././artifacts/evaluation/classification_report.csv"
+  confusion_metrics: "././artifacts/evaluation/confusion_matrics.png"
+  feature_importance: "././artifacts/evaluation/feature_importance.png"
+
+
+
+model_registry:
+
+  X_test_data_path: "././data/processed/X_test.pkl"
+  y_test_data_path: "././data/processed/y_test.pkl"
+
+  feature_names: "././artifacts/transformation/feature_names.pkl"
+  pipeline_path: "././artifacts/training/pipeline.pkl"
+  evaluation_report: "././artifacts/evaluation/evaluation_report.json"

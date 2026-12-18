@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Churn Signal | Telecom customer retention</title>
+  <meta name="description" content="Predict telecom customer churn, retrain the model and monitor model health.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <div>
+          <strong>Churn Signal</strong>
+          <span>Telecom retention model</span>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Main">
+        <a href="#health" data-view="health">Model health</a>
+        <a href="#predict" data-view="predict">Predict churn</a>
+        <a href="#retrain" data-view="retrain">Retrain model</a>
+      </nav>
+
+      <div class="side-foot">
+        <div class="api-status" id="apiStatus" data-state="checking">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="apiStatusText">Checking API</span>
+        </div>
+        <a href="/docs" id="docsLink" target="_blank" rel="noopener">API docs</a>
+        <a href="http://127.0.0.1:5000" id="mlflowLink" target="_blank" rel="noopener">MLflow tracking</a>
+      </div>
+    </aside>
+
+    <main id="main">
+
+      <!-- ============ Model health ============ -->
+      <section class="view" id="view-health" hidden>
+        <header class="page-head">
+          <div>
+            <h1>Model health</h1>
+            <p>How the current model performs on held-out test data.</p>
+          </div>
+          <div class="head-actions">
+            <span class="pill" id="healthPill" hidden></span>
+            <span class="stamp" id="healthStamp"></span>
+            <button class="btn btn-secondary" id="refreshHealth" type="button">Refresh</button>
+          </div>
+        </header>
+        <div id="healthBody" aria-live="polite"></div>
+      </section>
+
+      <!-- ============ Predict ============ -->
+      <section class="view" id="view-predict" hidden>
+        <header class="page-head">
+          <div>
+            <h1>Predict churn</h1>
+            <p>Enter a customer's details to estimate the chance they leave.</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn btn-ghost" type="button" data-sample="risk">Load at-risk example</button>
+            <button class="btn btn-ghost" type="button" data-sample="loyal">Load loyal example</button>
+          </div>
+        </header>
+
+        <div class="predict-grid">
+          <form class="panel form" id="predictForm" novalidate>
+            <div id="formFields"></div>
+            <div class="form-actions">
+              <button class="btn btn-primary" id="predictBtn" type="submit">Predict churn</button>
+              <button class="btn btn-secondary" id="clearForm" type="button">Clear form</button>
+            </div>
+          </form>
+
+          <aside class="panel result" id="result" aria-live="polite">
+            <h2>Retention signal</h2>
+            <div class="meter" id="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+            <div id="resultText">
+              <p class="muted">Run a prediction to see how strongly this customer is likely to stay connected.</p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ============ Retrain ============ -->
+      <section class="view" id="view-retrain" hidden>
+        <header class="page-head">
+          <div>
+            <h1>Retrain model</h1>
+            <p>Rebuild the model from the raw CSV plus the predictions saved in the database.</p>
+          </div>
+        </header>
+
+        <div class="retrain-grid">
+          <section class="panel">
+            <div class="panel-head">
+              <h2>What retraining does</h2>
+              <p>Six stages run in order. The current model is kept if the new one is not better.</p>
+            </div>
+            <ol class="stages" id="stageList"></ol>
+          </section>
+
+          <section class="panel run" id="runPanel" data-running="false">
+            <div class="panel-head">
+              <h2>Run</h2>
+              <p>This can take a minute. Keep this tab open until it finishes.</p>
+            </div>
+            <button class="btn btn-primary" id="trainBtn" type="button">Start retraining</button>
+            <p class="timer" id="trainTimer" hidden></p>
+            <div class="progress" aria-hidden="true"><i></i></div>
+            <div id="runNotice" aria-live="polite"></div>
+          </section>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <dialog class="lightbox" id="lightbox" aria-label="Enlarged figure">
+    <button class="lightbox-close" type="button" aria-label="Close">Close</button>
+    <img alt="">
+  </dialog>
+
+  <script src="script.js"></script>
+</body>
+</html>

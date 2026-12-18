@@ -1,0 +1,37 @@
+artifact_path: mlflow-artifacts:/10/models/m-cc35ec7d0cf341a18dde19f6f43165b4/artifacts
+flavors:
+  python_function:
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.sklearn
+    model_path: model.skops
+    predict_fn: predict
+    python_version: 3.12.10
+  sklearn:
+    code: null
+    pickled_model: model.skops
+    serialization_format: skops
+    sklearn_version: 1.9.1
+    skops_trusted_types:
+    - imblearn.over_sampling._smote.base.SMOTE
+    - imblearn.pipeline.Pipeline
+    - xgboost.sklearn.XGBClassifier
+    - xgboost.core.Booster
+is_signature_from_type_hint: false
+mlflow_version: 3.18.0
+model_id: m-cc35ec7d0cf341a18dde19f6f43165b4
+model_size_bytes: 1275462
+model_uuid: m-cc35ec7d0cf341a18dde19f6f43165b4
+prompts: null
+run_id: 83cc2c2d2494470db6033829aa2ef35d
+saved_input_example_info:
+  artifact_path: input_example.json
+  serving_input_path: serving_input_example.json
+  type: ndarray
+signature:
+  inputs: '[{"type": "tensor", "tensor-spec": {"dtype": "object", "shape": [-1]}}]'
+  outputs: '[{"type": "tensor", "tensor-spec": {"dtype": "int64", "shape": [-1]}}]'
+  params: null
+type_hint_from_example: false
+utc_time_created: '2026-12-17 06:36:50.240381'

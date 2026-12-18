@@ -1,0 +1,196 @@
+{
+    "generated_at": "2026-12-18T11:53:19",
+    "file_info": {
+        "file_name": "TelecomCustomerChurn.csv",
+        "file_size_kb": 735.84
+    },
+    "shape": {
+        "total_rows": 7051,
+        "total_columns": 21
+    },
+    "columns": [
+        "customerID",
+        "Gender",
+        "SeniorCitizen",
+        "Partner",
+        "Dependents",
+        "Tenure",
+        "PhoneService",
+        "MultipleLines",
+        "InternetService",
+        "OnlineSecurity",
+        "OnlineBackup",
+        "DeviceProtection",
+        "TechSupport",
+        "StreamingTV",
+        "StreamingMovies",
+        "Contract",
+        "PaperlessBilling",
+        "PaymentMethod",
+        "MonthlyCharges",
+        "TotalCharges",
+        "Churn"
+    ],
+    "null_summary": {
+        "total_null_values": 8,
+        "columns_with_nulls": [
+            "customerID"
+        ],
+        "overall_null_percentage": 0.01
+    },
+    "duplicate_summary": {
+        "duplicate_rows": 3,
+        "duplicate_percentage": 0.04
+    },
+    "column_details": {
+        "customerID": {
+            "dtype": "str",
+            "non_null_count": 7043,
+            "null_count": 8,
+            "null_percentage": 0.11,
+            "unique_values": 7043
+        },
+        "Gender": {
+            "dtype": "str",
+            "non_null_count": 7051,
+            "null_count": 0,
+            "null_percentage": 0.0,
+            "unique_values": 2
+        },
+        "SeniorCitizen": {
+            "dtype": "int64",
+            "non_null_count": 7051,
+            "null_count": 0,
+            "null_percentage": 0.0,
+            "unique_values": 2
+        },
+        "Partner": {
+            "dtype": "str",
+            "non_null_count": 7051,
+            "null_count": 0,
+            "null_percentage": 0.0,
+            "unique_values": 2
+        },
+        "Dependents": {
+            "dtype": "str",
+            "non_null_count": 7051,
+            "null_count": 0,
+            "null_percentage": 0.0,
+            "unique_values": 2
+        },
+        "Tenure": {
+            "dtype": "int64",
+            "non_null_count": 7051,
+            "null_count": 0,
+            "null_percentage": 0.0,
+            "unique_values": 73
+        },
+        "PhoneService": {
+            "dtype": "str",
+            "non_null_count": 7051,
+            "null_count": 0,
+            "null_percentage": 0.0,
+            "unique_values": 2
+        },
+        "MultipleLines": {
+            "dtype": "str",
+            "non_null_count": 7051,
+            "null_count": 0,
+            "null_percentage": 0.0,
+            "unique_values": 2
+        },
+        "InternetService": {
+            "dtype": "str",
+            "non_null_count": 7051,
+            "null_count": 0,
+            "null_percentage": 0.0,
+            "unique_values": 3
+        },
+        "OnlineSecurity": {
+            "dtype": "str",
+            "non_null_count": 7051,
+            "null_count": 0,
+            "null_percentage": 0.0,
+            "unique_values": 2
+        },
+        "OnlineBackup": {
+            "dtype": "str",
+            "non_null_count": 7051,
+            "null_count": 0,
+            "null_percentage": 0.0,
+            "unique_values": 2
+        },
+        "DeviceProtection": {
+            "dtype": "str",
+            "non_null_count": 7051,
+            "null_count": 0,
+            "null_percentage": 0.0,
+            "unique_values": 2
+        },
+        "TechSupport": {
+            "dtype": "str",
+            "non_null_count": 7051,
+            "null_count": 0,
+            "null_percentage": 0.0,
+            "unique_values": 2
+        },
+        "StreamingTV": {
+            "dtype": "str",
+            "non_null_count": 7051,
+            "null_count": 0,
+            "null_percentage": 0.0,
+            "unique_values": 2
+        },
+        "StreamingMovies": {
+            "dtype": "str",
+            "non_null_count": 7051,
+            "null_count": 0,
+            "null_percentage": 0.0,
+            "unique_values": 2
+        },
+        "Contract": {
+            "dtype": "str",
+            "non_null_count": 7051,
+            "null_count": 0,
+            "null_percentage": 0.0,
+            "unique_values": 3
+        },
+        "PaperlessBilling": {
+            "dtype": "str",
+            "non_null_count": 7051,
+            "null_count": 0,
+            "null_percentage": 0.0,
+            "unique_values": 2
+        },
+        "PaymentMethod": {
+            "dtype": "str",
+            "non_null_count": 7051,
+            "null_count": 0,
+            "null_percentage": 0.0,
+            "unique_values": 3
+        },
+        "MonthlyCharges": {
+            "dtype": "float64",
+            "non_null_count": 7051,
+            "null_count": 0,
+            "null_percentage": 0.0,
+            "unique_values": 1586
+        },
+        "TotalCharges": {
+            "dtype": "str",
+            "non_null_count": 7051,
+            "null_count": 0,
+            "null_percentage": 0.0,
+            "unique_values": 6535
+        },
+        "Churn": {
+            "dtype": "str",
+            "non_null_count": 7051,
+            "null_count": 0,
+            "null_percentage": 0.0,
+            "unique_values": 2
+        }
+    },
+    "constant_columns": [],
+    "memory_usage_mb": 1.652
+}

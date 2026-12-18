@@ -1,0 +1,77 @@
+{
+    "model_info": {
+        "model_name": "XGBClassifier"
+    },
+    "dataset_info": {
+        "train_samples": 5634,
+        "test_samples": 1409,
+        "num_features": [
+            "num__SeniorCitizen",
+            "num__Tenure",
+            "num__MonthlyCharges",
+            "num__TotalCharges",
+            "cat__Gender_Female",
+            "cat__Gender_Male",
+            "cat__Partner_No",
+            "cat__Partner_Yes",
+            "cat__Dependents_No",
+            "cat__Dependents_Yes",
+            "cat__PhoneService_No",
+            "cat__PhoneService_Yes",
+            "cat__MultipleLines_No",
+            "cat__MultipleLines_Yes",
+            "cat__InternetService_DSL",
+            "cat__InternetService_Fiber optic",
+            "cat__InternetService_No",
+            "cat__OnlineSecurity_No",
+            "cat__OnlineSecurity_Yes",
+            "cat__OnlineBackup_No",
+            "cat__OnlineBackup_Yes",
+            "cat__DeviceProtection_No",
+            "cat__DeviceProtection_Yes",
+            "cat__TechSupport_No",
+            "cat__TechSupport_Yes",
+            "cat__StreamingTV_No",
+            "cat__StreamingTV_Yes",
+            "cat__StreamingMovies_No",
+            "cat__StreamingMovies_Yes",
+            "cat__Contract_Monthly",
+            "cat__Contract_One year",
+            "cat__Contract_Two year",
+            "cat__PaperlessBilling_No",
+            "cat__PaperlessBilling_Yes",
+            "cat__PaymentMethod_Bank transfer (automatic)",
+            "cat__PaymentMethod_Credit card (automatic)",
+            "cat__PaymentMethod_Manual"
+        ],
+        "sampling_strategy": 0.8
+    },
+    "classification_metrics": {
+        "accuracy": 0.8078014184397163,
+        "precision": 0.6177777777777778,
+        "recall": 0.7374005305039788,
+        "f1_score": 0.6723095525997581,
+        "roc_auc_score": 0.8625927932600831
+    },
+    "confusion_matrix": {
+        "true_negative": 861,
+        "false_positive": 172,
+        "false_negative": 99,
+        "true_positive": 278
+    },
+    "cross_validation": {
+        "cv_mean_score": 0.6199083398422083,
+        "cv_std_score": 0.016173377878896965
+    },
+    "hyperparameters": {
+        "learning_rate": 0.01,
+        "max_depth": 4,
+        "n_estimators": 500,
+        "subsample": 0.8,
+        "colsample_bytree": 0.8
+    },
+    "artifacts": {
+        "pipeline_path": "././artifacts/training/pipeline.pkl",
+        "preprocessor_path": "././artifacts/transformation/preprocessor.pkl"
+    }
+}

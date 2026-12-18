@@ -1,0 +1,69 @@
+artifact_path: mlflow-artifacts:/10/models/m-ef3f1a0feefd49f19d309d48f7459393/artifacts
+flavors:
+  python_function:
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.sklearn
+    model_path: model.skops
+    predict_fn: predict
+    python_version: 3.12.10
+  sklearn:
+    code: null
+    pickled_model: model.skops
+    serialization_format: skops
+    sklearn_version: 1.9.1
+    skops_trusted_types:
+    - imblearn.over_sampling._smote.base.SMOTE
+    - imblearn.pipeline.Pipeline
+    - xgboost.sklearn.XGBClassifier
+    - xgboost.core.Booster
+is_signature_from_type_hint: false
+mlflow_version: 3.18.0
+model_id: m-ef3f1a0feefd49f19d309d48f7459393
+model_size_bytes: 1278116
+model_uuid: m-ef3f1a0feefd49f19d309d48f7459393
+prompts: null
+run_id: 37fdf22b817d46e891d7538cf8019654
+saved_input_example_info:
+  artifact_path: input_example.json
+  pandas_orient: split
+  serving_input_path: serving_input_example.json
+  type: dataframe
+signature:
+  inputs: '[{"type": "double", "name": "num__SeniorCitizen", "required": true}, {"type":
+    "double", "name": "num__Tenure", "required": true}, {"type": "double", "name":
+    "num__MonthlyCharges", "required": true}, {"type": "double", "name": "num__TotalCharges",
+    "required": true}, {"type": "double", "name": "cat__Gender_Female", "required":
+    true}, {"type": "double", "name": "cat__Gender_Male", "required": true}, {"type":
+    "double", "name": "cat__Partner_No", "required": true}, {"type": "double", "name":
+    "cat__Partner_Yes", "required": true}, {"type": "double", "name": "cat__Dependents_No",
+    "required": true}, {"type": "double", "name": "cat__Dependents_Yes", "required":
+    true}, {"type": "double", "name": "cat__PhoneService_No", "required": true}, {"type":
+    "double", "name": "cat__PhoneService_Yes", "required": true}, {"type": "double",
+    "name": "cat__MultipleLines_No", "required": true}, {"type": "double", "name":
+    "cat__MultipleLines_Yes", "required": true}, {"type": "double", "name": "cat__InternetService_DSL",
+    "required": true}, {"type": "double", "name": "cat__InternetService_Fiber optic",
+    "required": true}, {"type": "double", "name": "cat__InternetService_No", "required":
+    true}, {"type": "double", "name": "cat__OnlineSecurity_No", "required": true},
+    {"type": "double", "name": "cat__OnlineSecurity_Yes", "required": true}, {"type":
+    "double", "name": "cat__OnlineBackup_No", "required": true}, {"type": "double",
+    "name": "cat__OnlineBackup_Yes", "required": true}, {"type": "double", "name":
+    "cat__DeviceProtection_No", "required": true}, {"type": "double", "name": "cat__DeviceProtection_Yes",
+    "required": true}, {"type": "double", "name": "cat__TechSupport_No", "required":
+    true}, {"type": "double", "name": "cat__TechSupport_Yes", "required": true}, {"type":
+    "double", "name": "cat__StreamingTV_No", "required": true}, {"type": "double",
+    "name": "cat__StreamingTV_Yes", "required": true}, {"type": "double", "name":
+    "cat__StreamingMovies_No", "required": true}, {"type": "double", "name": "cat__StreamingMovies_Yes",
+    "required": true}, {"type": "double", "name": "cat__Contract_Monthly", "required":
+    true}, {"type": "double", "name": "cat__Contract_One year", "required": true},
+    {"type": "double", "name": "cat__Contract_Two year", "required": true}, {"type":
+    "double", "name": "cat__PaperlessBilling_No", "required": true}, {"type": "double",
+    "name": "cat__PaperlessBilling_Yes", "required": true}, {"type": "double", "name":
+    "cat__PaymentMethod_Bank transfer (automatic)", "required": true}, {"type": "double",
+    "name": "cat__PaymentMethod_Credit card (automatic)", "required": true}, {"type":
+    "double", "name": "cat__PaymentMethod_Manual", "required": true}]'
+  outputs: '[{"type": "tensor", "tensor-spec": {"dtype": "int64", "shape": [-1]}}]'
+  params: null
+type_hint_from_example: false
+utc_time_created: '2026-12-17 08:22:26.229779'

@@ -1,0 +1,75 @@
+name: churn-signal
+
+# AWS EC2 mate. Image build nathi thati, ECR thi aave che (IMAGE_URI .env ma deploy.sh lakhe che).
+# Local development mate junu docker-compose.yml j vapro.
+
+services:
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    # ports nathi: Postgres internet par khullu nathi, fakat bija containers vapre che
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  mlflow:
+    image: ${IMAGE_URI:?IMAGE_URI is not set}
+    command:
+      - mlflow
+      - server
+      - --host=0.0.0.0
+      - --port=5000
+      - --backend-store-uri=sqlite:////mlflow/mlflow.db
+      - --serve-artifacts
+      - --artifacts-destination=/mlflow/artifacts
+    environment:
+      # Browser thi http://<EC2-IP>:5000 khole to e host aa list ma hovo joiye
+      MLFLOW_SERVER_ALLOWED_HOSTS: ${MLFLOW_ALLOWED_HOSTS:-mlflow:5000,localhost:*,127.0.0.1:*}
+    ports:
+      - "5000:5000"          # Security Group ma 5000 fakat "My IP" mate khullu rakho
+    volumes:
+      - mlflow_data:/mlflow
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health', timeout=4)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+
+  api:
+    image: ${IMAGE_URI:?IMAGE_URI is not set}
+    env_file: .env
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+    ports:
+      - "80:8000"            # http://<EC2-IP>/app/
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mlflow:
+        condition: service_healthy
+    volumes:
+      - processed_data:/app/data/processed
+      - artifacts:/app/artifacts
+      - app_logs:/app/logs
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  mlflow_data:
+  processed_data:
+  artifacts:
+  app_logs:
