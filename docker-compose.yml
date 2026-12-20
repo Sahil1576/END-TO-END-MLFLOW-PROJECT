@@ -1,0 +1,109 @@
+name: churn-signal
+
+# Image na naam GitHub repo na naam par thi (workflow ane compose same naam vapre che)
+#   ghcr.io/<github-user>/<repo-name>-api / -mlflow / -frontend
+# .env ma:  GHCR_REPO=<github-user>/<repo-name>   (lowercase)
+#
+#   Local ma build karine chalavva :  docker compose up --build
+#   GitHub Actions ni navi images :  docker compose pull && docker compose up -d
+#
+#   Dashboard : http://localhost:8080
+#   API docs  : http://localhost:8000/docs
+#   MLflow    : http://localhost:5000
+
+services:
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  mlflow:
+    build:
+      context: .
+      dockerfile: mlflow/Dockerfile
+    image: ghcr.io/${GHCR_REPO:?GHCR_REPO .env ma set karo}-mlflow:latest
+    command:
+      - mlflow
+      - server
+      - --host=0.0.0.0
+      - --port=5000
+      - --backend-store-uri=postgresql://${DB_USER}:${DB_PASSWORD}@postgres:5432/mlflow_db
+      - --serve-artifacts
+      - --artifacts-destination=/mlflow/artifacts
+      - --allowed-hosts=mlflow:5000,localhost:*,127.0.0.1:*
+    ports:
+      - "5000:5000"
+    volumes:
+      - mlflow_artifacts:/mlflow/artifacts
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health', timeout=4)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    image: ghcr.io/${GHCR_REPO:?GHCR_REPO .env ma set karo}-api:latest
+    env_file: .env
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mlflow:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/openapi.json', timeout=4)"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+    volumes:
+      - processed_data:/app/data/processed
+      - artifacts:/app/artifacts
+      - app_logs:/app/logs
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: templates/Dockerfile
+    image: ghcr.io/${GHCR_REPO:?GHCR_REPO .env ma set karo}-frontend:latest
+    ports:
+      - "8080:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  mlflow_artifacts:
+  processed_data:
+  artifacts:
+  app_logs:

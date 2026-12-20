@@ -1,0 +1,39 @@
+name: Build and push Docker images
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Code download karo
+        uses: actions/checkout@v4
+
+      - name: GitHub Container Registry ma login
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+
+      # repo na naam par thi image no naam (lowercase). Dar run ma automatic banay che.
+      - name: Image no naam
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+
+      - name: API image
+        run: |
+          docker build -f api/Dockerfile -t $IMAGE-api:latest .
+          docker push $IMAGE-api:latest
+
+      - name: MLflow image
+        run: |
+          docker build -f mlflow/Dockerfile -t $IMAGE-mlflow:latest .
+          docker push $IMAGE-mlflow:latest
+
+      - name: Frontend image
+        run: |
+          docker build -f templates/Dockerfile -t $IMAGE-frontend:latest .
+          docker push $IMAGE-frontend:latest
