@@ -6,7 +6,7 @@ The YAML file controls local data paths, artifact paths, model parameters and ev
 
 ### Model section
 
-Contains the XGBoost parameters and SMOTE sampling strategy. The current values are documented in [Pipeline and Data](pipeline-and-data.md).
+Contains the XGBoost parameters and the SMOTE sampling strategy. The current values are in [Pipeline and Data](pipeline-and-data.md).
 
 ### Data ingestion
 
@@ -29,7 +29,7 @@ Contains the XGBoost parameters and SMOTE sampling strategy. The current values 
 
 ### Model training
 
-Contains processed training input paths and the saved pipeline/preprocessor paths.
+Contains the processed training input paths and the saved pipeline and preprocessor paths.
 
 ### Model evaluation
 
@@ -39,11 +39,13 @@ Contains train/test inputs, model and preprocessor paths, and output paths for t
 
 Contains the test data, feature-name, model-pipeline and evaluation-report paths used by registration.
 
-Paths are currently relative to the project working directory. Run the application from the repository root or make path resolution absolute before changing the working directory in another execution environment.
+Paths are relative to the project working directory. Run the application from the repository root. Inside the Docker image the working directory is `/app`.
 
 ## Environment variables
 
-The code reads database values through `database/db_connection.py`:
+### Application (`.env`)
+
+The code reads database values in `database/db_connection.py`:
 
 ```dotenv
 DB_HOST=localhost
@@ -53,26 +55,52 @@ DB_USER=postgres
 DB_PASSWORD=change_me
 ```
 
-MLflow evaluation and registration read:
+The MLflow evaluation and registration code reads the tracking URL from:
 
 ```dotenv
 TRACKING_URI=http://127.0.0.1:5000
 ```
 
-The Docker Compose file sets `MLFLOW_TRACKING_URI` for the API container, but the Python evaluation and registration code reads `TRACKING_URI`. Align these names. In Compose, the internal MLflow address should use `http://mlflow:5000`.
+### Docker Compose
+
+Compose reads the same `.env` file to fill in `docker-compose.yml`:
+
+```dotenv
+DB_NAME=churn_db
+DB_USER=postgres
+DB_PASSWORD=change_me
+DOCKERHUB_USERNAME=your_dockerhub_username
+```
+
+| Variable | Used for |
+|---|---|
+| `DB_NAME`, `DB_USER`, `DB_PASSWORD` | Creating the PostgreSQL database and user, and connecting the API and MLflow to it |
+| `DOCKERHUB_USERNAME` | Image names (`<username>/churn-signal-api` and so on) |
+
+Use a password without special characters, because it is placed inside the MLflow database URL.
+
+The `api` service overrides the connection hosts for the container network:
+
+| Variable | Value in the container |
+|---|---|
+| `DB_HOST` | `postgres` |
+| `DB_PORT` | `5432` |
+| `TRACKING_URI` | `http://mlflow:5000` |
+| `MLFLOW_TRACKING_URI` | `http://mlflow:5000` |
+
+`TRACKING_URI` is the name the Python code reads. Setting `MLFLOW_TRACKING_URI` as well is harmless and keeps standard MLflow tooling consistent. The values in `environment:` take priority over the `.env` file, so a local `.env` with `localhost` addresses does not break the containers.
 
 ## Local vs container hostnames
 
 | Execution context | PostgreSQL host | MLflow host |
 |---|---|---|
-| Python process on host | `localhost` (if ports are published) | `localhost` (if published) |
+| Python process on your machine | `localhost` (port `5433` if you use the Compose database) | `localhost` |
 | API container | `postgres` | `mlflow` |
 
 Never use `localhost` inside one container to reach another container.
 
 ## Secrets
 
-- Keep `.env` out of Git.
-- Use GitHub Actions variables for non-secret deployment configuration.
-- Use GitHub Actions secrets or OIDC-based identity for sensitive credentials.
-- Prefer EC2 instance roles and IAM roles over long-lived AWS access keys.
+- Keep `.env` out of Git and commit only `.env.example`.
+- Store the Docker Hub token only in GitHub Actions secrets (`DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`).
+- Never put passwords or tokens in `config.yaml`, Dockerfiles or Compose files.

@@ -45,15 +45,12 @@ Do not expose PostgreSQL directly to the public internet. Keep database and inte
 ## Network and transport security
 
 - Use HTTPS through an Application Load Balancer, reverse proxy or another TLS termination layer.
-- Limit EC2 security-group inbound rules to the required sources and ports.
 - Keep SSH restricted to a trusted administrative IP range or use a managed access option such as AWS Systems Manager.
 - Do not expose MLflow port `5000` publicly without authentication and access controls.
 
 ## Persistence and backups
 
 The Compose file uses named volumes for PostgreSQL, MLflow data, generated artifacts, processed data and logs. Container replacement does not normally remove named volumes.
-
-For AWS, plan persistent storage and backups explicitly. A single EC2 host with local Docker volumes is a useful learning deployment, but it is not highly available and can lose data if the instance or its storage is lost.
 
 ## Training endpoint operations
 

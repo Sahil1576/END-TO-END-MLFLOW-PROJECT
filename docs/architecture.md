@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Churn Signal is a telecom customer churn prediction application with a repeatable ML pipeline, MLflow tracking and registration, a FastAPI service, a PostgreSQL prediction store, and a browser dashboard.
+Churn Signal is a telecom customer churn prediction application with a repeatable ML pipeline, MLflow tracking and registration, a FastAPI service, a PostgreSQL prediction store and a browser dashboard.
 
 ## Logical architecture
 
@@ -29,32 +29,47 @@ flowchart TD
 
 ## Runtime architecture
 
-The checked-in Compose configuration defines three services:
+Docker Compose defines four services:
 
-| Service | Image/build source | Responsibility | Published port |
+| Service | Image / build source | Responsibility | Published port |
 |---|---|---|---|
-| `postgres` | `postgres:16-alpine` | Stores prediction records | Host `5433` → container `5432` |
-| `mlflow` | Application image, alternate command | MLflow tracking server | `5000` |
-| `api` | Application image, Dockerfile command | FastAPI, training orchestration and prediction | `8000` |
+| `postgres` | `postgres:16-alpine` | Two databases: `churn_db` (predictions) and `mlflow_db` (MLflow metadata) | Host `5433` to container `5432` |
+| `mlflow` | `mlflow/Dockerfile` | MLflow tracking server and model registry | `5000` |
+| `api` | `api/Dockerfile` | FastAPI, training orchestration and prediction | `8000` |
+| `frontend` | `templates/Dockerfile` | nginx serving the dashboard and forwarding API calls to `api` | Host `8080` to container `80` |
 
-The API connects to PostgreSQL using the Compose service DNS name `postgres`. It is configured with an MLflow tracking URL using the service name `mlflow`. Within a Compose network, service names are used instead of `localhost` to reach other containers.
+```mermaid
+flowchart LR
+    Browser[Browser] -->|8080| FE[frontend: nginx]
+    FE -->|/predict /train /model| API[api: FastAPI]
+    API -->|SQL| PG[(postgres)]
+    API -->|tracking URI| ML[mlflow]
+    ML -->|backend store| PG
+```
+
+Containers reach each other through Compose service names (`postgres`, `mlflow`, `api`). Inside a container, `localhost` refers to that container itself, never to another service.
+
+### Startup order
+
+Health checks control the order: `postgres` becomes healthy first, then `mlflow` (it needs the database), then `api` (it needs both), and finally `frontend` (it waits for the API).
 
 ## Persistent state
 
-The Compose file declares named volumes:
+Compose declares these named volumes:
 
-- `pgdata`: PostgreSQL data directory.
-- `mlflow_data`: MLflow SQLite backend and artifact directory.
-- `processed_data`: generated train/test data.
-- `artifacts`: model, preprocessing and evaluation artifacts.
-- `app_logs`: application logs.
+| Volume | Content |
+|---|---|
+| `pgdata` | PostgreSQL data directory (both databases) |
+| `mlflow_artifacts` | MLflow artifact files (model files, charts) |
+| `processed_data` | Generated train/test data |
+| `artifacts` | Model, preprocessing and evaluation artifacts |
+| `app_logs` | Application logs |
 
-Named volumes survive normal container recreation. `docker compose down -v` removes the named volumes and therefore deletes their stored data.
+Named volumes survive normal container recreation. `docker compose down -v` deletes them and therefore the stored data.
 
 ## Important implementation boundaries
 
-- The FastAPI `/train` endpoint runs the complete pipeline synchronously within the API process and uses a process-local lock to prevent concurrent training requests in that process.
-- The prediction module loads the persisted pipeline and preprocessor from configured artifact paths.
-- The API's model-health endpoint reads local evaluation files and encodes image files as base64.
-- The current dashboard-serving code expects `frontend/`, while the supplied archive has its HTML/CSS/JS under `templates/`. Align this before expecting `/app/` to work.
-- The current Compose and workflow files need production alignment before AWS deployment. See [AWS Deployment](aws-deployment.md).
+- The FastAPI `/train` endpoint runs the full pipeline synchronously inside the API process. A process-local lock returns HTTP 409 if another training request is already running.
+- The prediction module loads the persisted pipeline and preprocessor from the configured artifact paths. The API reloads it after a successful training run.
+- The model-health endpoint reads local evaluation files and encodes the images as base64 data URLs.
+- The dashboard and the API share one origin because nginx forwards API paths to the API container, so no CORS setup is needed for the dashboard.

@@ -1,26 +1,20 @@
 # API and Dashboard
 
-## Base URL
+## Base URLs
 
-Local default:
+With the Docker Compose setup:
 
-`http://localhost:8000`
+| What | URL |
+|---|---|
+| Dashboard (nginx) | `http://localhost:8080` |
+| API | `http://localhost:8000` |
+| Swagger UI | `http://localhost:8000/docs` |
+| OpenAPI schema | `http://localhost:8000/openapi.json` |
+| MLflow UI | `http://localhost:5000` |
 
-FastAPI interactive documentation:
-
-`http://localhost:8000/docs`
-
-OpenAPI schema:
-
-`http://localhost:8000/openapi.json`
+The dashboard container also forwards `/predict`, `/train`, `/model/*`, `/docs` and `/openapi.json` to the API, so the dashboard can call the API on its own origin.
 
 ## Endpoints
-
-### `GET /`
-
-Redirects the browser to `/app/`.
-
-The API mounts a static directory named `frontend/` at `/app` only if that directory exists.
 
 ### `POST /predict`
 
@@ -60,9 +54,9 @@ Response shape:
 }
 ```
 
-The values shown are illustrative. `prediction` is `1` for churn and `0` for no churn. The `probability` is the model's predicted probability for the positive class.
+The values are illustrative. `prediction` is `1` for churn and `0` for no churn. `probability` is the model's predicted probability for the positive class.
 
-The prediction module applies the saved preprocessor and model pipeline, then attempts to write the prediction and input values to PostgreSQL.
+The prediction module applies the saved preprocessor and model pipeline, then writes the prediction and input values to PostgreSQL.
 
 ### `POST /train`
 
@@ -75,35 +69,31 @@ Runs the full pipeline:
 5. Evaluation
 6. Model registration
 
-A process-local lock returns HTTP 409 if another training request is already running in the same API process. A failed or rejected candidate is handled by the API's artifact backup/restore logic.
+A process-local lock returns HTTP 409 if another training request is already running in the same API process. If a candidate fails or is rejected, the API restores the backed-up artifacts, so the previously working model keeps serving predictions.
 
-This endpoint can consume significant CPU and memory and should not be exposed publicly without authentication and authorization.
+This endpoint can use a lot of CPU and memory and should not be exposed publicly without authentication and authorization.
 
 ### `GET /model/health`
 
-Returns a combined model-health payload containing:
+Returns one combined payload with:
 
-- Evaluation JSON, when present.
-- Classification report converted into JSON rows, when present.
-- Confusion matrix image encoded as a base64 data URL, when present.
-- Feature-importance image encoded as a base64 data URL, when present.
-- A status of `not_trained`, `partial`, or `ready` based on which sections are available.
-- Last evaluation file modification time, when the report exists.
+- The evaluation JSON, when present.
+- The classification report converted into JSON rows, when present.
+- The confusion matrix image as a base64 data URL, when present.
+- The feature-importance image as a base64 data URL, when present.
+- A status of `not_trained`, `partial` or `ready`, based on which sections exist.
+- The last evaluation file modification time, when the report exists.
+
+### `GET /`
+
+Redirects to `/app/`. The API mounts a static directory named `frontend/` at `/app` only if that directory exists. In the Compose setup the dashboard is served by the nginx container on port `8080` instead, so this route is not needed.
 
 ## Dashboard
 
-The supplied HTML contains three dashboard views:
+The dashboard (`templates/index.html`, `style.css`, `script.js`) has three views:
 
-- **Model health:** displays held-out evaluation results and visual artifacts.
-- **Predict churn:** collects customer attributes and displays the prediction.
-- **Retrain model:** starts the training endpoint and displays progress/status.
+- **Model health:** metrics (accuracy, precision, recall, F1, ROC-AUC, cross-validated F1), confusion matrix, feature importance, classification report table and training setup. Sections whose files are missing show a placeholder instead of failing.
+- **Predict churn:** a form with the allowed values for every field. Dependent fields are locked automatically (for example, when internet service is "No", the add-on services are set to "No internet service"). The result shows the churn probability as a retention signal.
+- **Retrain model:** starts `POST /train`, shows the six stages and reports success, a rejected candidate, or an error.
 
-### Important directory mismatch
-
-The archive contains dashboard assets under `templates/` (`index.html`, `style.css`, `script.js`). However, `api/main.py` defines:
-
-`FRONTEND_DIR = BASE_DIR / "frontend"`
-
-and mounts that directory at `/app`.
-
-Therefore the dashboard files will not be served from the supplied archive layout unless the assets are moved/copied into a `frontend/` directory or the API mount is changed to point to the actual directory. Also verify that the JavaScript calls the correct API paths and that the MLflow link is not hard-coded to `127.0.0.1` for a remote deployment.
+The sidebar shows whether the API is reachable and links to the API docs and the MLflow UI. The MLflow link uses the same host as the page with port `5000`.

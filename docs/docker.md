@@ -1,94 +1,125 @@
 # Docker and Docker Compose
 
-## Dockerfile
+## Images
 
-The Dockerfile builds the application image.
+The project builds three images from three Dockerfiles. All builds use the repository root as the build context.
 
-The current file:
+### `api/Dockerfile`: API
 
-- Uses `python:3.12-slim`.
-- Sets Python and Matplotlib environment variables for container execution.
-- Installs `libgomp1`, required by XGBoost's OpenMP runtime.
-- Sets `/app` as the working directory.
-- Installs Python dependencies from `requirements.txt`.
-- Creates a non-root `appuser`.
-- Copies the project source into the image.
-- Creates runtime directories for data, artifacts, logs and MLflow.
-- Runs the application as the non-root user.
-- Exposes port `8000`.
-- Defines a health check against the FastAPI OpenAPI endpoint.
-- Starts Uvicorn with one worker.
+- Starts from `python:3.12-slim`.
+- Installs `libgomp1`, which XGBoost needs.
+- Installs the Python packages from `requirements.txt` before copying the code, so code changes do not reinstall the libraries.
+- Copies the project and creates the folders the pipeline writes to (`artifacts/...`, `data/processed`, `logs`).
+- Sets `MPLBACKEND=Agg` so Matplotlib can save charts without a display.
+- Exposes port `8000` and starts `uvicorn api.main:app` with one worker.
 
-One worker is intentional in the current implementation because training lock and predictor reload state are process-local.
+One worker is intentional: the training lock and the model reload state are process-local.
+
+### `mlflow/Dockerfile`: MLflow server
+
+- Starts from `python:3.12-slim`.
+- Installs `mlflow` (a pinned version) and `psycopg2-binary`, which MLflow needs for the PostgreSQL backend.
+- The start command is set in `docker-compose.yml`.
+
+The MLflow version in this Dockerfile must match the `mlflow` version in `requirements.txt`, because the API is the MLflow client and this container is the server.
+
+### `templates/Dockerfile`: frontend
+
+- Starts from `nginx:alpine`.
+- Copies `nginx.conf` and the dashboard files in `templates/`.
+- nginx serves the static files and forwards `/predict`, `/train`, `/model/*`, `/docs` and `/openapi.json` to the API container. The `/train` route has a long read timeout because training can take minutes.
+
+### `.dockerignore`
+
+Keeps the virtual environment, caches, Git data, `.env`, local MLflow state, notebooks, generated artifacts and logs out of the build context.
 
 ## Docker Compose services
-
-The supplied Compose file defines:
 
 ### `postgres`
 
 - Uses `postgres:16-alpine`.
-- Reads database name, username and password from environment variables.
-- Persists database files in `pgdata`.
-- Publishes host port `5433` to container port `5432`.
-- Uses `pg_isready` as a health check.
+- Reads database name, user and password from `.env`.
+- Persists data in `pgdata`.
+- Runs every SQL file in `./db` on first start: `01_create_mlflow_db.sql` creates the `mlflow_db` database, then `init.sql` creates the `predictions` table in `churn_db`.
+- Publishes host port `5433` to container port `5432`, so a database tool can connect without clashing with a local PostgreSQL on `5432`.
+- Has a `pg_isready` health check.
+
+The SQL files run only when the data directory is empty. If the `pgdata` volume already exists, run `docker compose down -v` once to recreate it.
 
 ### `mlflow`
 
-- Reuses the application image but overrides the default command to start `mlflow server`.
-- Publishes port `5000`.
-- Stores its SQLite backend and artifacts under `/mlflow`.
-- Persists that directory in `mlflow_data`.
-- Defines an HTTP health check.
+- Builds from `mlflow/Dockerfile`.
+- Starts `mlflow server` with the PostgreSQL `mlflow_db` database as backend store and artifact serving enabled, so the API uploads artifacts through the server.
+- Stores artifacts in the `mlflow_artifacts` volume.
+- Allows the host names `mlflow`, `localhost` and `127.0.0.1` (MLflow 3 rejects unknown host names by default).
+- Publishes port `5000` and has an HTTP health check.
 
 ### `api`
 
-- Reuses the application image and its default Uvicorn command.
-- Loads `.env`.
-- Sets the database host to the Compose service name `postgres`.
-- Sets an MLflow URL using the service name `mlflow`.
-- Waits for PostgreSQL and MLflow health checks.
-- Mounts raw data read-only and mounts named volumes for processed data, artifacts and logs.
+- Builds from `api/Dockerfile`.
+- Loads `.env` and overrides the connection settings for the container network: `DB_HOST=postgres`, `DB_PORT=5432` and the MLflow URL `http://mlflow:5000`.
+- Waits for healthy `postgres` and `mlflow` containers.
+- Mounts named volumes for processed data, artifacts and logs.
+- Publishes port `8000` and has an HTTP health check on `/openapi.json`.
 
-## YAML anchor
+### `frontend`
 
-The Compose extension `x-app: &app` defines shared image/build settings. The merge key `<<: *app` reuses those settings for both `mlflow` and `api`. The `mlflow` service overrides the image's default command; the `api` service uses the Dockerfile command.
+- Builds from `templates/Dockerfile`.
+- Waits for a healthy `api`.
+- Publishes host port `8080` to container port `80`.
 
-## Current Compose file alignment items
+## Image names
 
-Before using the supplied file, address these repository-specific mismatches:
+Each service builds locally and is also tagged with its Docker Hub name:
 
-1. **Compose filename:** it is named `Docker compose`, not the conventional `docker-compose.yml`. Either rename it or always pass `-f "Docker compose"`.
-2. **SQL init path:** Compose mounts `./db/init.sql`, but the uploaded repository stores the schema at `database/init.sql`. Correct the mount path.
-3. **Tracking environment variable:** Compose sets `MLFLOW_TRACKING_URI`, while Python evaluation and registry code read `TRACKING_URI`. Set the variable expected by the code or standardize the code and Compose.
-4. **Raw data bind mount:** `./data/raw` must exist on the EC2 host if it remains a bind mount. Alternatively include the raw data in the image or download it from durable object storage at runtime.
-5. **ECR production image:** the current Compose anchor uses `build: .` and `image: churn-signal:latest`. The GitHub workflow exports `IMAGE_URI`, but this Compose file does not consume it. For EC2 deployment, configure the app services to use the ECR image reference, such as `image: ${IMAGE_URI}`, and remove `build: .` from the EC2 production Compose configuration.
-6. **Frontend directory:** the API expects `frontend/`, while the archive contains `templates/`.
-7. **Database persistence:** do not remove the `pgdata` volume during an application update.
+| Service | Image name |
+|---|---|
+| `mlflow` | `<DOCKERHUB_USERNAME>/churn-signal-mlflow:latest` |
+| `api` | `<DOCKERHUB_USERNAME>/churn-signal-api:latest` |
+| `frontend` | `<DOCKERHUB_USERNAME>/churn-signal-frontend:latest` |
+
+These are the same names the GitHub Actions workflow pushes (see [CI/CD](ci-cd.md)), so `docker compose pull` downloads the images built by the workflow.
 
 ## Common commands
 
 ```bash
-# Build and start
-docker compose -f "Docker compose" up -d --build
+# Build and start in the background
+docker compose up -d --build
 
-# List services
-docker compose -f "Docker compose" ps
+# Start with images already built or pulled
+docker compose up -d
 
-# Follow all logs
-docker compose -f "Docker compose" logs -f
+# Download the latest images from Docker Hub
+docker compose pull
 
-# Follow one service
-docker compose -f "Docker compose" logs -f api
+# List services and their health
+docker compose ps
 
-# Pull configured images
-docker compose -f "Docker compose" pull
+# Follow logs
+docker compose logs -f
+docker compose logs -f api
 
-# Restart
-docker compose -f "Docker compose" restart
+# Rebuild one service
+docker compose up -d --build api
 
-# Stop and remove containers/networks, retain named volumes
-docker compose -f "Docker compose" down
+# Open a shell inside a container
+docker compose exec api bash
+
+# Stop and remove containers and networks, keep volumes
+docker compose down
 ```
 
-`docker compose down -v` removes named volumes. Use it only when data deletion is intended.
+`docker compose down -v` also removes the named volumes (database, models, MLflow data). Use it only when you want to delete that data.
+
+After changing `nginx.conf`, rebuild the frontend (`docker compose up -d --build frontend`). To check the config, run `docker compose exec frontend nginx -t`.
+
+## Troubleshooting
+
+| Problem | Likely cause and fix |
+|---|---|
+| `error during connect` or `cannot find the file specified` | Docker Desktop is not running. Start it. |
+| `DOCKERHUB_USERNAME .env ma set karo` | Add `DOCKERHUB_USERNAME` to `.env`. |
+| `port is already allocated` | Another program uses that port (for example a local MLflow on `5000`). Stop it. |
+| `mlflow_db does not exist` | The `pgdata` volume was created before the SQL files existed. Run `docker compose down -v`, then start again. |
+| API stays `unhealthy` | Read `docker compose logs api`. |
+| Dashboard shows "host not found: api" | Run `docker compose restart frontend`. |
