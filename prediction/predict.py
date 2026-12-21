@@ -73,7 +73,7 @@ def prediction(
 
         insert_prediction(
             data=data,
-            churn="Yes" if pred == 1 else "No",
+            churn=pred,
             probability=proba
         )
 
