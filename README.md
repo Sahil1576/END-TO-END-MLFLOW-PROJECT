@@ -10,7 +10,7 @@
 
 An end-to-end machine learning project for **telecom customer churn prediction**. It combines a modular training pipeline, MLflow experiment tracking and model comparison, a FastAPI inference service, PostgreSQL prediction history, a browser dashboard, and a four-container Docker Compose setup. A GitHub Actions workflow builds the three images and pushes them to Docker Hub.
 
-![Model health dashboard](docs/images/01-model-health.png)
+![Model health dashboard](docs/images/Model_health.png)
 
 ## Table of contents
 
@@ -56,13 +56,13 @@ The FastAPI service exposes prediction and retraining endpoints. Each prediction
 
 Enter customer details and get a churn probability, shown as a retention signal.
 
-![Predict churn](docs/images/02-predict-churn.png)
+![Predict churn](docs/images/Predict_churn.png)
 
 ### Retrain from the dashboard
 
 The retrain page runs the six pipeline stages and shows the outcome.
 
-![Retrain model](docs/images/03-retrain.png)
+![Retrain model](docs/images/Retrain_model.png)
 
 ### MLflow experiment tracking
 
