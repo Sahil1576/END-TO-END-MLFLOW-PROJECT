@@ -1,11 +1,11 @@
 name: churn-signal
 
-# Image na naam GitHub repo na naam par thi (workflow ane compose same naam vapre che)
-#   ghcr.io/<github-user>/<repo-name>-api / -mlflow / -frontend
-# .env ma:  GHCR_REPO=<github-user>/<repo-name>   (lowercase)
+# Images Docker Hub par: <dockerhub-username>/churn-signal-api / -mlflow / -frontend
+# (workflow ane compose same naam vapre che)
+# .env ma:  DOCKERHUB_USERNAME=<tamaro-dockerhub-username>
 #
 #   Local ma build karine chalavva :  docker compose up --build
-#   GitHub Actions ni navi images :  docker compose pull && docker compose up -d
+#   Docker Hub ni navi images     :  docker compose pull && docker compose up -d
 #
 #   Dashboard : http://localhost:8080
 #   API docs  : http://localhost:8000/docs
@@ -35,7 +35,7 @@ services:
     build:
       context: .
       dockerfile: mlflow/Dockerfile
-    image: ghcr.io/${GHCR_REPO:?GHCR_REPO .env ma set karo}-mlflow:latest
+    image: ${DOCKERHUB_USERNAME:?DOCKERHUB_USERNAME .env ma set karo}/churn-signal-mlflow:latest
     command:
       - mlflow
       - server
@@ -64,7 +64,7 @@ services:
     build:
       context: .
       dockerfile: api/Dockerfile
-    image: ghcr.io/${GHCR_REPO:?GHCR_REPO .env ma set karo}-api:latest
+    image: ${DOCKERHUB_USERNAME:?DOCKERHUB_USERNAME .env ma set karo}/churn-signal-api:latest
     env_file: .env
     environment:
       DB_HOST: postgres
@@ -93,7 +93,7 @@ services:
     build:
       context: .
       dockerfile: templates/Dockerfile
-    image: ghcr.io/${GHCR_REPO:?GHCR_REPO .env ma set karo}-frontend:latest
+    image: ${DOCKERHUB_USERNAME:?DOCKERHUB_USERNAME .env ma set karo}/churn-signal-frontend:latest
     ports:
       - "8080:80"
     depends_on:
