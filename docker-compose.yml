@@ -41,7 +41,7 @@ services:
       - server
       - --host=0.0.0.0
       - --port=5000
-      - --backend-store-uri=postgresql://${DB_USER}:${DB_PASSWORD}@postgres:5432/mlflow_db
+      - --backend-store-uri=postgresql://${DB_USER}:${DB_PASSWORD}@postgres:5432/END_TO_END_MLFLOW_TRAINING_PIPELINE
       - --serve-artifacts
       - --artifacts-destination=/mlflow/artifacts
       - --allowed-hosts=mlflow:5000,localhost:*,127.0.0.1:*
