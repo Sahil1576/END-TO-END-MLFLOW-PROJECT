@@ -7,7 +7,6 @@ import pandas as pd
 
 load_dotenv()
 
-
 def get_connection():
     try:
         conn = psycopg2.connect(
