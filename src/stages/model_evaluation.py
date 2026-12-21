@@ -283,7 +283,7 @@ class ModelEvaluation:
             logger.info("Loading pipeline...")
             pipeline, X_test, y_test, X_train, y_train, feature_names = self.load_model_and_data()
 
-            mlflow.set_tracking_uri(uri=os.getenv("TRACKING_URI"))
+            mlflow.set_tracking_uri(uri=os.environ("MLFLOW_TRACKING_URI"))
 
             mlflow.set_experiment(f"{self.config.name}_pipeline")
 

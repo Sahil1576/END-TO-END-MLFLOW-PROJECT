@@ -104,7 +104,7 @@ class ModelRegistry:
                 )
 
             # MLflow configuration
-            mlflow.set_tracking_uri(os.getenv("TRACKING_URI"))
+            mlflow.set_tracking_uri(os.environ("MLFLOW_TRACKING_URI"))
             mlflow.set_experiment(
                 f"{self.config.name}_pipeline"
             )

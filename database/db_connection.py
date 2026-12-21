@@ -115,4 +115,30 @@ def get_predictions(limit=10) -> list[dict]:
 
 if __name__ == "__main__":
 
+    data = {
+        "Gender": "Male",
+        "SeniorCitizen": 0,
+        "Partner": "Yes",
+        "Dependents": "No",
+        "Tenure": 12,
+        "PhoneService": "Yes",
+        "MultipleLines": "No",
+        "InternetService": "Fiber optic",
+        "OnlineSecurity": "No",
+        "OnlineBackup": "Yes",
+        "DeviceProtection": "No",
+        "TechSupport": "No",
+        "StreamingTV": "Yes",
+        "StreamingMovies": "Yes",
+        "Contract": "Month-to-month",
+        "PaperlessBilling": "Yes",
+        "PaymentMethod": "Electronic check",
+        "MonthlyCharges": 85.50,
+        "TotalCharges": 1026.00
+    }
+
+    churn = 1
+    probability = 0.82
+    insert_prediction(data=data, churn=churn, probability=probability)
+
     print(pd.DataFrame(get_predictions(limit=2000)))
