@@ -68,8 +68,8 @@ The retrain page runs the six pipeline stages and shows the outcome.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/images/04-mlflow-experiments.png" alt="MLflow experiment runs"></td>
-    <td width="50%"><img src="docs/images/05-model-registry.png" alt="MLflow model registry"></td>
+    <td width="50%"><img src="docs/images/mlflow_runs.png" alt="MLflow experiment runs"></td>
+    <td width="50%"><img src="docs/images/mlflow_register.png" alt="MLflow model registry"></td>
   </tr>
   <tr>
     <td align="center">Experiment runs and metrics</td>
