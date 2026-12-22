@@ -1,11 +1,11 @@
 {
-    "generated_at": "2026-12-18T11:53:19",
+    "generated_at": "2026-12-22T11:54:26",
     "file_info": {
         "file_name": "TelecomCustomerChurn.csv",
-        "file_size_kb": 735.84
+        "file_size_kb": 735.21
     },
     "shape": {
-        "total_rows": 7051,
+        "total_rows": 7045,
         "total_columns": 21
     },
     "columns": [
@@ -32,165 +32,165 @@
         "Churn"
     ],
     "null_summary": {
-        "total_null_values": 8,
+        "total_null_values": 2,
         "columns_with_nulls": [
             "customerID"
         ],
-        "overall_null_percentage": 0.01
+        "overall_null_percentage": 0.0
     },
     "duplicate_summary": {
-        "duplicate_rows": 3,
-        "duplicate_percentage": 0.04
+        "duplicate_rows": 1,
+        "duplicate_percentage": 0.01
     },
     "column_details": {
         "customerID": {
             "dtype": "str",
             "non_null_count": 7043,
-            "null_count": 8,
-            "null_percentage": 0.11,
+            "null_count": 2,
+            "null_percentage": 0.03,
             "unique_values": 7043
         },
         "Gender": {
             "dtype": "str",
-            "non_null_count": 7051,
+            "non_null_count": 7045,
             "null_count": 0,
             "null_percentage": 0.0,
             "unique_values": 2
         },
         "SeniorCitizen": {
             "dtype": "int64",
-            "non_null_count": 7051,
+            "non_null_count": 7045,
             "null_count": 0,
             "null_percentage": 0.0,
             "unique_values": 2
         },
         "Partner": {
             "dtype": "str",
-            "non_null_count": 7051,
+            "non_null_count": 7045,
             "null_count": 0,
             "null_percentage": 0.0,
             "unique_values": 2
         },
         "Dependents": {
             "dtype": "str",
-            "non_null_count": 7051,
+            "non_null_count": 7045,
             "null_count": 0,
             "null_percentage": 0.0,
             "unique_values": 2
         },
         "Tenure": {
             "dtype": "int64",
-            "non_null_count": 7051,
+            "non_null_count": 7045,
             "null_count": 0,
             "null_percentage": 0.0,
             "unique_values": 73
         },
         "PhoneService": {
             "dtype": "str",
-            "non_null_count": 7051,
+            "non_null_count": 7045,
             "null_count": 0,
             "null_percentage": 0.0,
             "unique_values": 2
         },
         "MultipleLines": {
             "dtype": "str",
-            "non_null_count": 7051,
+            "non_null_count": 7045,
             "null_count": 0,
             "null_percentage": 0.0,
             "unique_values": 2
         },
         "InternetService": {
             "dtype": "str",
-            "non_null_count": 7051,
+            "non_null_count": 7045,
             "null_count": 0,
             "null_percentage": 0.0,
             "unique_values": 3
         },
         "OnlineSecurity": {
             "dtype": "str",
-            "non_null_count": 7051,
+            "non_null_count": 7045,
             "null_count": 0,
             "null_percentage": 0.0,
             "unique_values": 2
         },
         "OnlineBackup": {
             "dtype": "str",
-            "non_null_count": 7051,
+            "non_null_count": 7045,
             "null_count": 0,
             "null_percentage": 0.0,
             "unique_values": 2
         },
         "DeviceProtection": {
             "dtype": "str",
-            "non_null_count": 7051,
+            "non_null_count": 7045,
             "null_count": 0,
             "null_percentage": 0.0,
             "unique_values": 2
         },
         "TechSupport": {
             "dtype": "str",
-            "non_null_count": 7051,
+            "non_null_count": 7045,
             "null_count": 0,
             "null_percentage": 0.0,
             "unique_values": 2
         },
         "StreamingTV": {
             "dtype": "str",
-            "non_null_count": 7051,
+            "non_null_count": 7045,
             "null_count": 0,
             "null_percentage": 0.0,
             "unique_values": 2
         },
         "StreamingMovies": {
             "dtype": "str",
-            "non_null_count": 7051,
+            "non_null_count": 7045,
             "null_count": 0,
             "null_percentage": 0.0,
             "unique_values": 2
         },
         "Contract": {
             "dtype": "str",
-            "non_null_count": 7051,
+            "non_null_count": 7045,
             "null_count": 0,
             "null_percentage": 0.0,
-            "unique_values": 3
+            "unique_values": 4
         },
         "PaperlessBilling": {
             "dtype": "str",
-            "non_null_count": 7051,
+            "non_null_count": 7045,
             "null_count": 0,
             "null_percentage": 0.0,
             "unique_values": 2
         },
         "PaymentMethod": {
             "dtype": "str",
-            "non_null_count": 7051,
+            "non_null_count": 7045,
             "null_count": 0,
             "null_percentage": 0.0,
-            "unique_values": 3
+            "unique_values": 4
         },
         "MonthlyCharges": {
             "dtype": "float64",
-            "non_null_count": 7051,
+            "non_null_count": 7045,
             "null_count": 0,
             "null_percentage": 0.0,
-            "unique_values": 1586
+            "unique_values": 1585
         },
         "TotalCharges": {
             "dtype": "str",
-            "non_null_count": 7051,
+            "non_null_count": 7045,
             "null_count": 0,
             "null_percentage": 0.0,
-            "unique_values": 6535
+            "unique_values": 6532
         },
         "Churn": {
             "dtype": "str",
-            "non_null_count": 7051,
+            "non_null_count": 7045,
             "null_count": 0,
             "null_percentage": 0.0,
-            "unique_values": 2
+            "unique_values": 3
         }
     },
     "constant_columns": [],
-    "memory_usage_mb": 1.652
+    "memory_usage_mb": 1.65
 }

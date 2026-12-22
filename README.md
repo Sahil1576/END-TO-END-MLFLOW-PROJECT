@@ -6,7 +6,7 @@
 ![MLflow](https://img.shields.io/badge/MLflow-0194E2?logo=mlflow&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
-[![Docker images](https://github.com/<YOUR_GITHUB_USERNAME>/<YOUR_REPOSITORY>/actions/workflows/docker-images.yaml/badge.svg)](https://github.com/<YOUR_GITHUB_USERNAME>/<YOUR_REPOSITORY>/actions/workflows/docker-images.yaml)
+[![Docker images](https://github.com/Sahil1576/END-TO-END-MLFLOW-PROJECT/actions/workflows/docker-images.yaml/badge.svg)](https://github.com/Sahil1576/END-TO-END-MLFLOW-PROJECT/actions/workflows/docker-images.yaml)
 
 An end-to-end machine learning project for **telecom customer churn prediction**. It combines a modular training pipeline, MLflow experiment tracking and model comparison, a FastAPI inference service, PostgreSQL prediction history, a browser dashboard, and a four-container Docker Compose setup. A GitHub Actions workflow builds the three images and pushes them to Docker Hub.
 
@@ -79,15 +79,15 @@ The retrain page runs the six pipeline stages and shows the outcome.
 
 ### API documentation
 
-![Swagger UI](docs/images/06-swagger-docs.png)
+![Swagger UI](docs/images/Swagger_UI.png)
 
 ### Docker and CI/CD
 
 <table>
   <tr>
-    <td width="33%"><img src="docs/images/07-docker-containers.png" alt="Running containers"></td>
-    <td width="33%"><img src="docs/images/08-github-actions.png" alt="GitHub Actions run"></td>
-    <td width="33%"><img src="docs/images/09-docker-hub.png" alt="Docker Hub repositories"></td>
+    <td width="33%"><img src="docs/images/Docker_container.png" alt="Running containers"></td>
+    <td width="33%"><img src="docs/images/Github_action.png" alt="GitHub Actions run"></td>
+    <td width="33%"><img src="docs/images/Docker_HUB.png" alt="Docker Hub repositories"></td>
   </tr>
   <tr>
     <td align="center">Four containers running</td>

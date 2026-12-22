@@ -30,22 +30,22 @@ class PipelineRunner:
     def run(self):
 
         try:
-            logger.info("Starting Data Ingestion...")
+            logger.info("====================Starting Data Ingestion====================")
             self.ingestion.read_csv()
 
-            logger.info("Starting Data Validation...")
+            logger.info("====================Starting Data Validation====================")
             self.validation.generate_validation_report()
 
-            logger.info("Starting Data Transformation...")
+            logger.info("====================Starting Data Transformation====================")
             self.transformation.prepare_data()
 
-            logger.info("Starting Model Training...")
+            logger.info("====================Starting Model Training====================")
             self.trainer.train_model()
 
-            logger.info("Starting Model Evaluation...")
+            logger.info("====================Starting Model Evaluation====================")
             self.evaluation.evaluate_model()
 
-            logger.info("Starting Model Registry...")
+            logger.info("====================Starting Model Registry====================")
             self.registry.register()
 
             logger.info("Pipeline Completed Successfully.")
